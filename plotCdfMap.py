@@ -32,6 +32,14 @@ import netCDF4 as cdf
 import numpy as np
 import optparse
 
+""" changes:
+  2026-12-22: had to remove mpl.cm.get_cmap - only mpl <= 3.11
+  For levels v, ai suggests cmap_tst = mpl.colormaps[opts.cmap].resampled(len(v))
+  If not specific discrete cols, can just use mpl.colormaps[opts.cmap] - which
+  is the recommended replacement for cm.get_cmap.
+"""
+
+
 # --------- parse inputs -----------------
 #From plotrca3.py
 parser=optparse.OptionParser()
@@ -224,7 +232,8 @@ if opts.levels is None:
     cmap = ListedColormap(nmrcolors)
   else:
     Nv=8
-    cmap=plt.cm.get_cmap(opts.cmap,Nv)
+    cmap =  mpl.colormaps[opts.cmap].resampled(len(v))  # plt.cm.get_cmap(opts.cmap, len(v) )
+    #DEc2026 cmap=plt.cm.get_cmap(opts.cmap,Nv)
   #M=plt.contourf(xi,yi,zT,cmap=cmap,extend='both')
   #CRDX hhh=plt.contourf(rlon,rlat,vals,cmap=cmap,extend='both') # Ens,transform=proj)
   #NOV30 hhh=ax1.contourf(lons,lats,vals,cmap=cmap,extend='both') # Ens,transform=proj)
@@ -252,7 +261,8 @@ else:
     from matplotlib.colors import ListedColormap, BoundaryNorm # for hetero, from Zhuyun
     cmap = ListedColormap(nmrcolors)
   else:
-    cmap_tst = plt.cm.get_cmap(opts.cmap, len(v) )
+    #Dec2026 cmap_tst = plt.cm.get_cmap(opts.cmap, len(v) )
+    cmap_tst =  mpl.colormaps[opts.cmap].resampled(len(v))  # plt.cm.get_cmap(opts.cmap, len(v) )
     print('OCT2024 TEST HERE', cmap_tst)
     #Oct2024 https://stackoverflow.com/questions/61897393/unevenly-irregularly-spaced-data-for-colorbar-with-evenly-spaced-colors#61900508
     colors=cmap_tst(np.linspace(0,1,len(v)-1))
